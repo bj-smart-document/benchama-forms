@@ -963,10 +963,12 @@ function checkThaiText(v) {
   if (!v) return issues;
 
   // 1) ลืมเปลี่ยนแป้นภาษา: ไม่มีตัวไทยเลย แต่แปลงตามแป้นแล้วได้ภาษาไทยที่อ่านได้
+  //    ข้ามคำที่ขึ้นต้นด้วยตัวพิมพ์ใหญ่ (ชื่อเฉพาะ/ยี่ห้อ เช่น Canon, HP, Box)
   if (
     !THAI_CHAR.test(v) &&
+    !/(^|\s)[A-Z]/.test(v) &&
     /[a-z;'\[\],./]/.test(v) &&
-    v.replace(/[^A-Za-z;'\[\],./]/g, "").length >= 3
+    v.replace(/[^A-Za-z;'\[\],./]/g, "").length >= 4
   ) {
     const th = toThaiLayout(v);
     if (!badThaiSequence(th)) {
@@ -1306,10 +1308,13 @@ function showErrors(list, warns = []) {
   const esc = (e) =>
     e.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
   errorsBox.classList.toggle("ok", list.length === 0);
+  // สีแดง = ต้องแก้ก่อนดาวน์โหลด / สีส้ม = แจ้งเตือนเฉย ๆ (เช่น ตรวจคำผิด ชื่อเฉพาะ) ดาวน์โหลดได้
   let html = list.length
     ? list.map((e) => `<li>${esc(e)}</li>`).join("")
-    : "<li>✔ ข้อมูลครบ พร้อมดาวน์โหลด PDF</li>";
-  html += warns.map((w) => `<li class="warn">⚠ ${esc(w)}</li>`).join("");
+    : warns.length
+      ? "<li>ข้อมูลครบ ดาวน์โหลด PDF ได้ (รายการสีส้มด้านล่างเป็นแค่คำแนะนำ ไม่ต้องแก้ก็ได้)</li>"
+      : "<li>ข้อมูลครบ พร้อมดาวน์โหลด PDF</li>";
+  html += warns.map((w) => `<li class="warn">แจ้งเตือน: ${esc(w)}</li>`).join("");
   errorsBox.innerHTML = html;
 }
 

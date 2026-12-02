@@ -143,7 +143,14 @@
 
     
     <fieldset>
-      <legend>7. ไฟล์แนบอื่น (ต่อท้าย PDF)</legend>
+      <legend>7. ชื่อในวงเล็บใต้ลงชื่อ</legend>
+      <label>ผู้ขอซื้อ,ขอจ้าง<input name="requester_name" data-rule="name" placeholder="นาย/นาง/นางสาว ชื่อ นามสกุล"></label>
+      <label>พัสดุหมวด/พัสดุฝ่าย<input name="supply_name" data-rule="name"></label>
+      <label>รองผู้อำนวยการ/กลุ่มสาระฯ/หัวหน้างาน<input name="head_name" data-rule="name"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>8. ไฟล์แนบอื่น (ต่อท้าย PDF)</legend>
       <input type="file" id="attachFiles" accept=".pdf,.png,.jpg,.jpeg" multiple>
     </fieldset>
   </form>
