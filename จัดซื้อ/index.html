@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>แบบขออนุมัติจัดซื้อ-จ้าง ปีงบ 2569 | โรงเรียนเบญจมราชูทิศ</title>
+  <title>แบบขออนุมัติจัดซื้อ-จ้าง | โรงเรียนเบญจมราชูทิศ</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -24,9 +24,15 @@
   <form id="form" autocomplete="off">
 
     <fieldset>
-      <legend>1. วันที่เขียนบันทึก</legend>
-      <input type="date" name="memo_date">
-      <p class="hint">เลขที่ "งานแผนงาน ที่ 2569/..." มุมขวาบน เว้นว่างไว้ให้ธุรการเขียนเอง</p>
+      <legend>1. ปีงบประมาณ / วันที่เขียนบันทึก</legend>
+      <label>แบบฟอร์มปีงบประมาณ
+        <select name="form_year">
+          <option value="2570">ปีงบประมาณ 2570</option>
+          <option value="2569">ปีงบประมาณ 2569</option>
+        </select>
+      </label>
+      <label>วันที่เขียนบันทึก<input type="date" name="memo_date"></label>
+      <p class="hint">เลขที่ "งานแผนงาน ที่ <span class="yr"></span>/..." มุมขวาบน เว้นว่างไว้ให้ธุรการเขียนเอง</p>
     </fieldset>
 
     <fieldset>
@@ -90,9 +96,9 @@
         <label><input type="radio" name="fund" value="รายได้สถานศึกษา"> รายได้สถานศึกษา</label>
         <label><input type="radio" name="fund" value="รายได้ห้องเรียนพิเศษ"> รายได้ห้องเรียนพิเศษ</label>
       </div>
-      <label>ที่ (ข้อมูลตามแผนปฏิบัติการ หน้า 103-130)<input name="plan_no" data-rule="plan" inputmode="numeric" placeholder="ตัวเลข เช่น 122"></label>
+      <label>ที่ (ข้อมูลตามแผนปฏิบัติการ หน้า <span class="yr-pages"></span>)<input name="plan_no" data-rule="plan" inputmode="numeric" placeholder="ตัวเลข เช่น 122"></label>
       <label>ชื่อกิจกรรม/โครงการ<textarea name="project_name" rows="2" data-rule="text" lang="th" spellcheck="true"></textarea></label>
-      <p class="hint">กรณีไม่ใช่เงินตามแผนปฏิบัติการ 2569</p>
+      <p class="hint">กรณีไม่ใช่เงินตามแผนปฏิบัติการ <span class="yr"></span></p>
       <div class="choices col">
         <label><input type="radio" name="exception" value="" checked> ไม่ใช่ (เป็นเงินตามแผน)</label>
         <label><input type="radio" name="exception" value="เงินบริจาคฯ"> เงินบริจาคโดยมีวัตถุประสงค์</label>

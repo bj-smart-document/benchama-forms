@@ -1,5 +1,5 @@
 /* =====================================================================
-   แบบขออนุมัติจัดซื้อ-จ้าง ปีงบ 2569  —  โรงเรียนเบญจมราชูทิศ จังหวัดจันทบุรี
+   แบบขออนุมัติจัดซื้อ-จ้าง ปีงบ 2569 / 2570  —  โรงเรียนเบญจมราชูทิศ จังหวัดจันทบุรี
 
    หลักการ: ไม่วาดแบบฟอร์มขึ้นใหม่ แต่เปิด "PDF เปล่าต้นฉบับ" (templates/purchase_blank.pdf)
    แล้วเขียนข้อความทับลงบนเส้นจุด ณ พิกัดที่วัดจากต้นฉบับ  ->  ฟอร์มตรงต้นฉบับ 100%
@@ -465,6 +465,7 @@ function validate() {
   const data = {};
 
   data.memo_date = parseDate(val("memo_date")) || parseDate(todayIso());
+  data.form_year = FORM_YEARS[val("form_year")] ? val("form_year") : "2570";
 
   data.subject = radio("subject");
   if (!["ซื้อ", "จ้าง"].includes(data.subject))
@@ -612,7 +613,8 @@ function validate() {
     errs.push(`วันที่เขียนบันทึกเป็นปี พ.ศ. ${md.y} — ตรวจปีอีกครั้ง`);
 
   data.requester_name = val("requester_name");
-  if (!data.requester_name)
+  // ถ้าหน้าเว็บไม่มีช่องชื่อ (ให้เขียนชื่อด้วยมือ) ไม่ต้องบังคับกรอก
+  if (form.elements.requester_name && !data.requester_name)
     errs.push("กรอกชื่อผู้ขอซื้อ/ขอจ้าง (พิมพ์ในวงเล็บใต้ช่องลงชื่อ)");
   data.supply_name = val("supply_name");
   data.head_name = val("head_name");
@@ -624,7 +626,15 @@ function validate() {
    ส่วนที่ 6 : สร้าง PDF จากแบบฟอร์มเปล่าต้นฉบับ
    --------------------------------------------------------------------- */
 const b64ToBytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-const TEMPLATE_BYTES = b64ToBytes(window.ASSETS.templatePdf);
+
+// แบบฟอร์มเปล่าแต่ละปีงบประมาณ
+// ปี 2570 ตรวจแล้ว: เส้นจุด ช่องกาเครื่องหมาย และตาราง อยู่ตำแหน่งเดียวกับปี 2569 ทุกจุด
+// ต่างกันแค่ข้อความที่พิมพ์มาในแบบฟอร์ม (2569 -> 2570, หน้า 103-130 -> 101-121) จึงใช้พิกัดชุดเดียวกัน
+// เพิ่มปีใหม่: วาง PDF เปล่าใน templates/ แก้ make_assets.py แล้วเพิ่มบรรทัดในตารางนี้
+const FORM_YEARS = {
+  2570: { template: b64ToBytes(window.ASSETS.templatePdf2570), planPages: "101-121" },
+  2569: { template: b64ToBytes(window.ASSETS.templatePdf), planPages: "103-130" },
+};
 const FONT_BYTES = b64ToBytes(window.ASSETS.font);
 
 /** วาดทุกช่อง คืนรายการช่องที่ข้อความยาวเกิน (ว่าง = ผ่าน) */
@@ -823,7 +833,7 @@ async function appendFiles(doc, files) {
 }
 
 async function buildPdf(data, items) {
-  const doc = await PDFDocument.load(TEMPLATE_BYTES);
+  const doc = await PDFDocument.load(FORM_YEARS[data.form_year].template);
   doc.registerFontkit(fontkit);
   const font = await doc.embedFont(FONT_BYTES, { subset: true });
   const [page1, page2] = doc.getPages();
@@ -1305,7 +1315,27 @@ function showErrors(list, warns = []) {
 
 let timer = null;
 let running = 0;
+// ปีงบประมาณตามวันที่: ต.ค.-ธ.ค. นับเป็นปีงบถัดไป
+function fiscalYearOf(p) {
+  return p ? (p.m >= 10 ? p.y + 1 : p.y) : null;
+}
+
+// เปลี่ยนข้อความบนหน้าเว็บตามปีที่เลือก + เตือนถ้าวันที่ไม่ตรงปีงบ
+function updateYearTexts() {
+  const y = FORM_YEARS[val("form_year")] ? val("form_year") : "2570";
+  document.querySelectorAll(".yr").forEach((el) => (el.textContent = y));
+  document.querySelectorAll(".yr-pages").forEach((el) => (el.textContent = FORM_YEARS[y].planPages));
+  const fy = fiscalYearOf(parseDate(val("memo_date")));
+  const sel = form.elements.form_year;
+  const issues = fy && String(fy) !== y
+    ? [{ level: "warn", msg: `วันที่เขียนบันทึกอยู่ในปีงบประมาณ ${fy} แต่เลือกแบบฟอร์มปี ${y}` }]
+    : [];
+  showFieldIssues(sel, issues);
+  return issues.map((i) => `แบบฟอร์มปีงบประมาณ: ${i.msg}`);
+}
+
 function refresh() {
+  updateYearTexts();
   toggleSections();
   numberRows();
   runFieldChecks(); // ตรวจรายช่อง (ไม่รอสร้าง PDF) ปุ่ม "แก้ให้"
@@ -1334,8 +1364,9 @@ async function render() {
       fc.errors.filter((e) => !errs.includes(e)),
       fitErrs,
     );
-    showErrors(all, fc.warns);
+    showErrors(all, fc.warns.concat(updateYearTexts()));
     currentReady = all.length === 0;
+    currentFileName = makeFileName(data);
     btnDownload.disabled = !currentReady;
     if (currentUrl) URL.revokeObjectURL(currentUrl);
     currentUrl = URL.createObjectURL(
@@ -1349,6 +1380,19 @@ async function render() {
   }
 }
 
+// ชื่อไฟล์ PDF: "ฝ่าย งาน/กลุ่มสาระ ยอดเงิน บาท.pdf"
+// เช่น "บริหารงานวิชาการ คณิตศาสตร์ 90,000 บาท.pdf"
+let currentFileName = "";
+function makeFileName(data) {
+  // ตัดอักษรที่ใช้ในชื่อไฟล์ Windows ไม่ได้ ( \ / : * ? " < > | )
+  const safe = (t) => clean(t).replace(/[\\/:*?"<>|]+/g, "-");
+  const parts = [safe(data.dept), safe(data.subject_group)].filter(Boolean);
+  if (parts.length === 2 && parts[0] === parts[1]) parts.pop();
+  const amount = data.total ? `${fmtMoney(data.total)} บาท` : "";
+  const name = [...parts, amount].filter(Boolean).join(" ");
+  return `${name || "จัดซื้อจ้าง_" + fileStamp()}.pdf`;
+}
+
 function fileStamp() {
   const d = new Date(),
     p = (n) => String(n).padStart(2, "0");
@@ -1359,7 +1403,7 @@ btnDownload.addEventListener("click", () => {
   if (!currentReady || !currentUrl) return;
   const a = document.createElement("a");
   a.href = currentUrl;
-  a.download = `จัดซื้อจ้าง_${fileStamp()}.pdf`;
+  a.download = currentFileName || `จัดซื้อจ้าง_${fileStamp()}.pdf`;
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -1466,4 +1510,13 @@ if (!loadDraft()) {
   addItemRow();
   form.elements.memo_date.value = todayIso();
 }
+// ร่างเก่าที่ยังไม่มีปีงบ หรือเปิดครั้งแรก: เลือกปีงบตามวันนี้ (ถ้ามีแบบฟอร์มปีนั้น)
+if (!FORM_YEARS[form.elements.form_year.value]) form.elements.form_year.value = "2570";
+if (!localStorage.getItem("form_year_chosen")) {
+  const fy = String(fiscalYearOf(parseDate(todayIso())));
+  if (FORM_YEARS[fy]) form.elements.form_year.value = fy;
+}
+form.elements.form_year.addEventListener("change", () => {
+  try { localStorage.setItem("form_year_chosen", "1"); } catch (e) { /* ไม่มี localStorage */ }
+});
 refresh();

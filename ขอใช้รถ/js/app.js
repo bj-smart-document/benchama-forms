@@ -996,6 +996,7 @@ async function render() {
     );
     showErrors(all, fc.warns);
     currentReady = all.length === 0;
+    currentFileName = makeFileName(data);
     btnDownload.disabled = !currentReady;
     if (currentUrl) URL.revokeObjectURL(currentUrl);
     currentUrl = URL.createObjectURL(
@@ -1009,6 +1010,25 @@ async function render() {
   }
 }
 
+// ชื่อไฟล์ PDF: "ใบขออนุญาตใช้รถส่วนกลาง ชื่อผู้ขอ วันที่เดินทาง.pdf"
+// เช่น "ใบขออนุญาตใช้รถส่วนกลาง นายภูศิษฐ์ บรรจงการ 25 มิ.ย. 2569.pdf"
+// ไปหลายวัน: "... 5-6 ธ.ค. 2569.pdf" หรือ "... 30 พ.ย.-1 ธ.ค. 2569.pdf"
+let currentFileName = "";
+function tripDateText(dep, ret) {
+  if (!dep) return "";
+  const short = (p) => `${p.d} ${MONTHS_SHORT[p.m - 1]}`;
+  if (!ret || ret.key === dep.key) return `${short(dep)} ${dep.y}`;
+  if (dep.y !== ret.y) return `${short(dep)} ${dep.y}-${short(ret)} ${ret.y}`;
+  if (dep.m === ret.m) return `${dep.d}-${ret.d} ${MONTHS_SHORT[dep.m - 1]} ${dep.y}`;
+  return `${short(dep)}-${short(ret)} ${dep.y}`;
+}
+function makeFileName(data) {
+  // ตัดอักษรที่ใช้ในชื่อไฟล์ Windows ไม่ได้ ( \ / : * ? " < > | )
+  const safe = (t) => clean(t).replace(/[\\/:*?"<>|]+/g, "-");
+  const parts = ["ใบขออนุญาตใช้รถส่วนกลาง", safe(data.requester), tripDateText(data.depart, data.ret)];
+  return `${parts.filter(Boolean).join(" ")}.pdf`;
+}
+
 function fileStamp() {
   const d = new Date(),
     p = (n) => String(n).padStart(2, "0");
@@ -1019,7 +1039,7 @@ btnDownload.addEventListener("click", () => {
   if (!currentReady || !currentUrl) return;
   const a = document.createElement("a");
   a.href = currentUrl;
-  a.download = `รถ_${fileStamp()}.pdf`;
+  a.download = currentFileName || `รถ_${fileStamp()}.pdf`;
   document.body.appendChild(a);
   a.click();
   a.remove();
