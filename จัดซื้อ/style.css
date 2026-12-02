@@ -1,0 +1,168 @@
+/* หน้าเว็บกรอกข้อมูล (ตัวเอกสารเป็น PDF จริง ไม่ได้จัดหน้าด้วย CSS) */
+@font-face {
+  font-family: "THSarabunPSK";
+  src: url("templates/THSarabun.ttf") format("truetype");
+}
+
+:root {
+  --line: #d1d5db;
+  --accent: #1d4ed8;
+  --danger: #b91c1c;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  display: flex;
+  height: 100vh;
+  font-family: "THSarabunPSK", "Sarabun", sans-serif;
+  font-size: 19px;
+  color: #111;
+  background: #e5e7eb;
+}
+
+/* ---------- แผงซ้าย ---------- */
+.editor {
+  width: 460px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  background: #fff;
+  border-right: 1px solid var(--line);
+  padding: 0 16px 40px;
+}
+.editor-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #fff;
+  padding: 10px 0 8px;
+  border-bottom: 1px solid var(--line);
+}
+h1 { margin: 0; font-size: 30px; line-height: 1.1; }
+.sub { margin: 0 0 6px; color: #555; }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 6px; }
+.btn {
+  font: inherit;
+  padding: 2px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+.btn:hover:not(:disabled) { background: #f3f4f6; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover:not(:disabled) { background: #1e40af; }
+.btn.danger { color: var(--danger); }
+
+.errors {
+  margin: 6px 0 0;
+  padding-left: 20px;
+  max-height: 140px;
+  overflow-y: auto;
+  color: var(--danger);
+  font-size: 17px;
+  line-height: 1.2;
+}
+.errors:empty { display: none; }
+.errors.ok { color: #047857; list-style: none; padding-left: 0; }
+
+fieldset {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: 12px 0 0;
+  padding: 4px 12px 10px;
+}
+legend { font-weight: bold; padding: 0 4px; }
+label { display: block; margin-top: 4px; }
+small, .muted { color: #6b7280; }
+.hint { margin: 4px 0 0; color: #6b7280; font-size: 16px; line-height: 1.2; }
+
+input, select, textarea {
+  display: block;
+  width: 100%;
+  font: inherit;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+}
+textarea { resize: vertical; line-height: 1.25; }
+input[type="radio"] { display: inline; width: auto; margin: 0 3px 0 0; }
+input[type="file"] { border: none; padding: 2px 0; }
+.other { margin-top: 4px; }
+
+.choices { display: flex; flex-wrap: wrap; gap: 0 16px; margin-top: 4px; }
+.choices.col { flex-direction: column; }
+.choices label { margin: 0; display: inline-flex; align-items: center; }
+
+.sum { margin: 8px 0 0; }
+.calc { display: flex; gap: 24px; margin-top: 6px; }
+
+/* ---------- รายการ: 1 รายการ = 1 การ์ด ---------- */
+.items { display: flex; flex-direction: column; gap: 6px; margin: 6px 0; }
+.item {
+  display: grid;
+  grid-template-columns: 24px 1.2fr 1.2fr 1.2fr 26px;
+  grid-template-areas:
+    "no name  name  name  del"
+    ".  qty   price total ."
+    ".  note  note  note  .";
+  gap: 2px 4px;
+  padding: 4px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #fafafa;
+}
+.item label { margin: 0; font-size: 15px; color: #6b7280; }
+.item input { font-size: 18px; }
+.item .i-no { grid-area: no; text-align: center; color: #6b7280; padding-top: 2px; }
+.item .i-name { grid-area: name; }
+.item .i-qty { grid-area: qty; }
+.item .i-price { grid-area: price; }
+.item .i-total { grid-area: total; }
+.item .i-note { grid-area: note; }
+.item .i-del {
+  grid-area: del;
+  border: none;
+  background: none;
+  color: var(--danger);
+  font-size: 20px;
+  cursor: pointer;
+  align-self: start;
+}
+
+/* ---------- ตัวอย่าง PDF ---------- */
+.preview { flex: 1; display: flex; }
+.preview iframe { flex: 1; border: none; background: #525659; }
+
+@media (max-width: 1000px) {
+  body { flex-direction: column; height: auto; }
+  .editor { width: 100%; }
+  .preview iframe { height: 90vh; }
+}
+
+/* ---------- ผลตรวจรายช่อง ---------- */
+input.invalid, textarea.invalid { border-color: var(--danger); background: #fef2f2; }
+input.warning, textarea.warning { border-color: #d97706; background: #fffbeb; }
+.field-msg { font-size: 15px; line-height: 1.2; }
+.field-msg:empty { display: none; }
+.field-msg .error { color: var(--danger); margin-top: 1px; }
+.field-msg .warn { color: #b45309; margin-top: 1px; }
+.field-msg .fix {
+  font: inherit;
+  font-size: 14px;
+  margin-left: 6px;
+  padding: 0 8px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  background: #fff;
+  color: inherit;
+  cursor: pointer;
+}
+.errors li.warn { color: #b45309; list-style: none; margin-left: -20px; }
+.errors.ok li.warn { margin-left: 0; }
+/* ช่องในการ์ดรายการ: ข้อความตรวจอยู่ใต้ช่องนั้น */
+.item label .field-msg { color: inherit; }

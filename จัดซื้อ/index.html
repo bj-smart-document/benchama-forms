@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แบบขออนุมัติจัดซื้อ-จ้าง ปีงบ 2569 | โรงเรียนเบญจมราชูทิศ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ แผงกรอกข้อมูล ============ -->
+<aside class="editor">
+  <header class="editor-head">
+    <h1>แบบขออนุมัติจัดซื้อ-จ้าง</h1>
+    <p class="sub">PDF </p>
+    <div class="toolbar">
+      <button type="button" id="btnDownload" class="btn primary" disabled> ดาวน์โหลด PDF</button>
+      <button type="button" id="btnOpen" class="btn">เปิดในแท็บใหม่</button>
+      <button type="button" id="btnClear" class="btn danger">ล้างฟอร์ม</button>
+    </div>
+    <ul id="errors" class="errors"></ul>
+  </header>
+
+  <form id="form" autocomplete="off">
+
+    <fieldset>
+      <legend>1. วันที่เขียนบันทึก</legend>
+      <input type="date" name="memo_date">
+      <p class="hint">เลขที่ "งานแผนงาน ที่ 2569/..." มุมขวาบน เว้นว่างไว้ให้ธุรการเขียนเอง</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>2. เรื่อง ขออนุมัติจัด</legend>
+      <div class="choices">
+        <label><input type="radio" name="subject" value="ซื้อ"> ซื้อ</label>
+        <label><input type="radio" name="subject" value="จ้าง"> จ้าง</label>
+      </div>
+      <div class="choices" id="materialBox">
+        <span class="muted">ซื้อ:</span>
+        <label><input type="radio" name="material" value="วัสดุ"> วัสดุ</label>
+        <label><input type="radio" name="material" value="ครุภัณฑ์"> ครุภัณฑ์</label>
+      </div>
+      <div class="choices">
+        <label><input type="radio" name="activity_kind" value="" checked> ไม่ระบุ</label>
+        <label><input type="radio" name="activity_kind" value="กิจกรรม"> กิจกรรม</label>
+        <label><input type="radio" name="activity_kind" value="ไปราชการ"> ไปราชการ</label>
+      </div>
+      <label id="activityDateBox">วันที่<input type="date" name="activity_date"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>3. ฝ่าย / งาน-กลุ่มสาระ</legend>
+      <label>ฝ่าย
+        <select name="dept">
+          <option value="">— เลือก —</option>
+          <option>บริหารงานวิชาการ</option>
+          <option>บริหารงานงบประมาณ</option>
+          <option>บริหารงานบุคคล</option>
+          <option>บริหารงานทั่วไป</option>
+          <option value="__other__">อื่นๆ (พิมพ์เอง)</option>
+        </select>
+      </label>
+      <input name="dept_other" class="other" data-rule="text" placeholder="พิมพ์ชื่อฝ่าย">
+      <label>งาน/กลุ่มสาระ
+        <select name="subject_group">
+          <option value="">— เลือก —</option>
+          <option>ภาษาไทย</option>
+          <option>คณิตศาสตร์</option>
+          <option>วิทยาศาสตร์และเทคโนโลยี</option>
+          <option>สังคมศึกษา ศาสนาและวัฒนธรรม</option>
+          <option>สุขศึกษาและพลศึกษา</option>
+          <option>ศิลปะ</option>
+          <option>การงานอาชีพ</option>
+          <option>ภาษาต่างประเทศ</option>
+          <option>กิจกรรมพัฒนาผู้เรียน</option>
+          <option value="__other__">อื่นๆ (พิมพ์เอง)</option>
+        </select>
+      </label>
+      <input name="group_other" class="other" data-rule="text" placeholder="พิมพ์ชื่องาน/กลุ่มสาระ">
+      <label>เพื่อ (เหตุผลและความจำเป็น ไม่เกิน 2 บรรทัดของแบบฟอร์ม)
+        <textarea name="reason" rows="3" data-rule="text" lang="th" spellcheck="true"></textarea>
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>4. เบิกจ่ายจากเงิน</legend>
+      <div class="choices col">
+        <label><input type="radio" name="fund" value="อุดหนุนฯ"> อุดหนุนฯ</label>
+        <label><input type="radio" name="fund" value="กิจกรรมพัฒนาคุณภาพผู้เรียน"> กิจกรรมพัฒนาคุณภาพผู้เรียน</label>
+        <label><input type="radio" name="fund" value="รายได้สถานศึกษา"> รายได้สถานศึกษา</label>
+        <label><input type="radio" name="fund" value="รายได้ห้องเรียนพิเศษ"> รายได้ห้องเรียนพิเศษ</label>
+      </div>
+      <label>ที่ (ข้อมูลตามแผนปฏิบัติการ หน้า 103-130)<input name="plan_no" data-rule="plan" inputmode="numeric" placeholder="ตัวเลข เช่น 122"></label>
+      <label>ชื่อกิจกรรม/โครงการ<textarea name="project_name" rows="2" data-rule="text" lang="th" spellcheck="true"></textarea></label>
+      <p class="hint">กรณีไม่ใช่เงินตามแผนปฏิบัติการ 2569</p>
+      <div class="choices col">
+        <label><input type="radio" name="exception" value="" checked> ไม่ใช่ (เป็นเงินตามแผน)</label>
+        <label><input type="radio" name="exception" value="เงินบริจาคฯ"> เงินบริจาคโดยมีวัตถุประสงค์</label>
+        <label><input type="radio" name="exception" value="เหลือจ่ายรายได้สถานศึกษา"> เหลือจ่ายรายได้สถานศึกษา</label>
+        <label><input type="radio" name="exception" value="อื่นๆ"> อื่นๆ</label>
+      </div>
+      <input name="exception_note" class="other" data-rule="text" placeholder="ระบุเงินอื่นๆ">
+    </fieldset>
+
+    <fieldset>
+      <legend>5. รายการ</legend>
+      <div class="choices">
+        <label><input type="radio" name="table_mode" value="table" checked> กรอกรายการเอง (หน้า 2)</label>
+        <label><input type="radio" name="table_mode" value="quote"> แนบใบเสนอราคาแทน</label>
+      </div>
+
+      <div id="tableMode">
+        <div id="items" class="items"></div>
+        <button type="button" id="btnAddRow" class="btn"> เพิ่มรายการ</button>
+        <p class="hint">ตารางในแบบฟอร์มมี 29 แถว · ราคารวมเว้นว่างได้ ถ้ากรอกจำนวน (ตัวเลขนำหน้า) และราคาต่อหน่วย</p>
+      </div>
+
+      <div id="quoteMode">
+        <label>ไฟล์ใบเสนอราคา (PDF / รูป)<input type="file" id="quoteFiles" accept=".pdf,.png,.jpg,.jpeg" multiple></label>
+        <label>จำนวนรายการในใบเสนอราคา<input name="quote_count" data-rule="int" inputmode="numeric"></label>
+        <label>ยอดรวมตามใบเสนอราคา (บาท)<input name="quote_total" data-rule="money" inputmode="decimal"></label>
+      </div>
+
+      <p class="sum">รวม <b id="sumCount">0</b> รายการ เป็นเงิน <b id="sumTotal">0</b> บาท</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>6. งบประมาณ</legend>
+      <label>เงินที่ได้รับจัดสรร (บาท)<input name="allocated" data-rule="money" inputmode="decimal"></label>
+      <label>คงเหลือจากครั้งที่แล้ว (บาท) <small>ครั้งแรกใส่เท่ากับเงินที่ได้รับจัดสรร</small><input name="remaining_prev" data-rule="money" inputmode="decimal"></label>
+      <div class="calc">
+        <span>เบิกครั้งนี้ <b id="calcNow">-</b></span>
+        <span>งบคงเหลือ <b id="calcAfter">-</b></span>
+      </div>
+      <label>ต้องการใช้ภายในวันที่<input type="date" name="need_date"></label>
+    </fieldset>
+
+    
+    <fieldset>
+      <legend>7. ไฟล์แนบอื่น (ต่อท้าย PDF)</legend>
+      <input type="file" id="attachFiles" accept=".pdf,.png,.jpg,.jpeg" multiple>
+    </fieldset>
+  </form>
+</aside>
+
+<!-- ============ ตัวอย่าง PDF จริง ============ -->
+<main class="preview">
+  <iframe id="pdfFrame" title="ตัวอย่าง PDF"></iframe>
+</main>
+
+<script src="js/lib/pdf-lib.min.js"></script>
+<script src="js/lib/fontkit.umd.min.js"></script>
+<script src="js/assets.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

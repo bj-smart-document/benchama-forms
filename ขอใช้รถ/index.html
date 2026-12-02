@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ใบขออนุญาตใช้รถส่วนกลาง | โรงเรียนเบญจมราชูทิศ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ แผงกรอกข้อมูล ============ -->
+<aside class="editor">
+  <header class="editor-head">
+    <h1>ใบขออนุญาตใช้รถส่วนกลาง</h1>
+    <p class="sub">PDF </p>
+    <div class="toolbar">
+      <button type="button" id="btnDownload" class="btn primary" disabled> ดาวน์โหลด PDF</button>
+      <button type="button" id="btnOpen" class="btn">เปิดในแท็บใหม่</button>
+      <button type="button" id="btnClear" class="btn danger">ล้างฟอร์ม</button>
+    </div>
+    <ul id="errors" class="errors"></ul>
+  </header>
+
+  <form id="form" autocomplete="off">
+
+    <fieldset>
+      <legend>1. ข้อมูลผู้ขอ</legend>
+      <label>ชื่อผู้ขออนุญาต *<input name="requester" data-rule="name" placeholder="เช่น นายภูศิษฐ์ บรรจงการ"></label>
+      <label>ตำแหน่ง *<input name="position" data-rule="text" list="positionList" placeholder="กดเพื่อเลือก หรือพิมพ์เอง"></label>
+      <datalist id="positionList">
+        <option value="ครู โรงเรียนเบญจมราชูทิศ จังหวัดจันทบุรี">
+        <option value="ครู">
+        <option value="ครูผู้ช่วย">
+        <option value="พนักงานราชการ">
+        <option value="ครูอัตราจ้าง">
+        <option value="รองผู้อำนวยการ">
+      </datalist>
+      <label>ไปราชการที่ *<input name="destination" data-rule="text" placeholder="สถานที่ / อาคาร / จังหวัด"></label>
+      <label>เพื่อ *<textarea name="purpose" rows="2" data-rule="text" lang="th" spellcheck="true" placeholder="ระบุวัตถุประสงค์การเดินทาง"></textarea></label>
+      <p class="hint">ไปราชการที่ และ เพื่อ มีที่ในแบบฟอร์มอย่างละ 1 บรรทัด</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>2. ผู้โดยสาร</legend>
+      <label>จำนวนคนนั่ง *<input name="passenger_count" data-rule="int" inputmode="numeric" placeholder="เช่น 5"></label>
+      <p class="hint">ใส่จำนวนคนนั่งแล้ว ช่องรายชื่อจะเพิ่มให้ตามจำนวน (ไม่บังคับกรอกรายชื่อ, แบบฟอร์มมี 14 ช่อง)</p>
+      <p id="countNote" class="hint"></p>
+      <div id="items" class="items"></div>
+      <button type="button" id="btnAddRow" class="btn"> เพิ่มผู้โดยสาร</button>
+      <p class="hint">หมายเลขรถไม่ต้องเลือก รายการรถคงตามแบบฟอร์มของโรงเรียน</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>3. วันและเวลาเดินทาง</legend>
+      <label>วันที่เดินทางไป *<input type="date" name="depart_date"></label>
+      <label>เวลาออกเดินทาง *<input name="depart_time" data-rule="time" inputmode="decimal" placeholder="เช่น 04.00"></label>
+      <label>วันที่เดินทางกลับ *<input type="date" name="return_date" data-rule="return_date"></label>
+      <label>เวลาถึงกลับ *<input name="return_time" data-rule="return_time" inputmode="decimal" placeholder="เช่น 20.00"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>4. วันที่กรอกเอกสาร</legend>
+      <label>วันที่ (พิมพ์ใต้ "ลงชื่อ...ผู้ขออนุญาต") *<input type="date" name="request_date" data-rule="request_date"></label>
+      <p class="hint">ใส่วันนี้ให้อัตโนมัติ วันที่ของหัวหน้างานพัสดุ รองผู้อำนวยการ และผู้อำนวยการ เว้นว่างไว้เขียนมือ</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>5. เอกสารประกอบ (ต่อท้าย PDF)</legend>
+      <input type="file" id="attachFiles" accept=".pdf,.png,.jpg,.jpeg" multiple>
+      <p class="hint">รองรับ PDF / JPG / PNG</p>
+    </fieldset>
+  </form>
+</aside>
+
+<!-- ============ ตัวอย่าง PDF จริง ============ -->
+<main class="preview">
+  <iframe id="pdfFrame" title="ตัวอย่าง PDF"></iframe>
+</main>
+
+<script src="js/lib/pdf-lib.min.js"></script>
+<script src="js/lib/fontkit.umd.min.js"></script>
+<script src="js/assets.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

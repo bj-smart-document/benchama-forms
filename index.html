@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบเอกสารอัตโนมัติ | โรงเรียนเบญจมราชูทิศ</title>
+  <style>
+    @font-face {
+      font-family: "THSarabunPSK";
+      src: url("จัดซื้อ/templates/THSarabun.ttf") format("truetype");
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f3f4f6;
+      font-family: "THSarabunPSK", "Sarabun", sans-serif;
+      font-size: 22px;
+      color: #111;
+      padding: 24px;
+    }
+    main { width: 100%; max-width: 560px; text-align: center; }
+    h1 { margin: 0; font-size: 40px; line-height: 1.1; }
+    p { margin: 4px 0 24px; color: #555; }
+    a.card {
+      display: block;
+      margin-top: 12px;
+      padding: 16px 20px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      background: #fff;
+      color: inherit;
+      text-decoration: none;
+      text-align: left;
+    }
+    a.card:hover { border-color: #1d4ed8; }
+    a.card b { display: block; font-size: 28px; color: #1d4ed8; }
+    a.card span { color: #555; }
+    footer { margin-top: 28px; font-size: 18px; color: #6b7280; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>ระบบเอกสารอัตโนมัติ</h1>
+    <p>โรงเรียนเบญจมราชูทิศ จังหวัดจันทบุรี</p>
+
+    <a class="card" href="จัดซื้อ/index.html">
+      <b>แบบขออนุมัติจัดซื้อ-จ้าง</b>
+      <span>กรอกรายการ คำนวณงบ แล้วดาวน์โหลด PDF ตามแบบฟอร์มปีงบ 2569</span>
+    </a>
+
+    <a class="card" href="ขอใช้รถ/index.html">
+      <b>ใบขออนุญาตใช้รถส่วนกลาง</b>
+      <span>กรอกข้อมูลการเดินทาง แล้วดาวน์โหลด PDF ตามแบบฟอร์มของโรงเรียน</span>
+    </a>
+
+    <footer>ข้อมูลที่กรอกประมวลผลในเครื่องของผู้ใช้เท่านั้น ไม่ถูกส่งไปที่ใด</footer>
+  </main>
+</body>
+</html>
